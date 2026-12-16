@@ -1,0 +1,261 @@
+% Presentacion Beamer autocontenida. Compilar con pdfLaTeX (Overleaf).
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{listings}
+\usepackage{booktabs}
+\definecolor{navy}{HTML}{123047}
+\definecolor{teal}{HTML}{007E83}
+\definecolor{mint}{HTML}{E5F4F2}
+\definecolor{paper}{HTML}{F4F7F9}
+\definecolor{muted}{HTML}{52697B}
+\definecolor{gold}{HTML}{E7A64B}
+\definecolor{ink}{HTML}{183247}
+\definecolor{rednote}{HTML}{A94442}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{frametitle}{fg=navy,bg=white}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{normal text}{size=\normalsize}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.72cm,text margin right=0.72cm}
+\setbeamertemplate{frametitle}{\vspace{0.15cm}\insertframetitle\par\vspace{0.08cm}{\color{teal}\rule{1.15cm}{2pt}}\vspace{0.10cm}}
+\setbeamertemplate{footline}{\leavevmode\hbox{\begin{beamercolorbox}[wd=.83\paperwidth,ht=3ex,dp=1.3ex,leftskip=.72cm]{normal text}\color{muted}\scriptsize ESTRUCTURA DE DATOS \enspace / \enspace ALEXIA BELLIDO \enspace / \enspace 2026-II\end{beamercolorbox}\begin{beamercolorbox}[wd=.17\paperwidth,ht=3ex,dp=1.3ex,rightskip=.72cm plus 1fil]{normal text}\hfill\color{teal}\scriptsize\insertframenumber\ / \inserttotalframenumber\end{beamercolorbox}}}
+\newcommand{\tagline}[1]{{\color{teal}\scriptsize\bfseries\MakeUppercase{#1}}\par\smallskip}
+\newcommand{\source}[1]{\par\vfill{\scriptsize\color{muted} Fuente: #1}\par}
+\newcommand{\panel}[2]{\par\begin{beamercolorbox}[rounded=true,sep=5pt,wd=\linewidth]{panel}\small\textbf{\color{teal}#1}\par #2\end{beamercolorbox}\par}
+\setbeamercolor{panel}{fg=ink,bg=mint}
+\setbeamercolor{codepanel}{fg=white,bg=navy}
+\lstset{language=C++,basicstyle=\ttfamily\small,backgroundcolor=\color{paper},keywordstyle=\color{teal}\bfseries,commentstyle=\color{muted},stringstyle=\color{rednote},columns=fullflexible,keepspaces=true,showstringspaces=false,breaklines=true,frame=none,aboveskip=5pt,belowskip=5pt,xleftmargin=5pt,xrightmargin=5pt}
+\tikzset{recstep/.style={draw=teal,fill=mint,rounded corners=3pt,minimum height=.78cm,minimum width=2.35cm,align=center,font=\small}, flow/.style={-{Latex[length=2.5mm]},thick,teal}, stack/.style={draw=teal,fill=paper,rounded corners=2pt,minimum width=3.1cm,minimum height=.56cm,font=\ttfamily\small}, terminal/.style={fill=navy,text=white,rounded corners=3pt,align=left,inner sep=8pt,font=\ttfamily\small}}
+\title{Estructuras en C++}
+\author{Alexia Aynoa Bellido Lichuga}
+\institute{Universidad Nacional del Altiplano -- FINESI}
+\date{2026-II}
+\begin{document}
+
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\fill[navy] (current page.south west) rectangle (current page.north east);
+\fill[teal] ([xshift=11.2cm]current page.south west) rectangle (current page.north east);
+\draw[white,opacity=.16,line width=1pt] ([xshift=11.2cm,yshift=1.0cm]current page.south west) -- ++(4.8,4.8);
+\draw[white,opacity=.16,line width=1pt] ([xshift=11.2cm,yshift=2.0cm]current page.south west) -- ++(4.8,4.8);
+\node[anchor=west,text=white,font=\large\ttfamily] at ([xshift=11.7cm,yshift=6.0cm]current page.south west) {struct};
+\node[anchor=west,text=white,font=\large\ttfamily] at ([xshift=11.7cm,yshift=5.2cm]current page.south west) {codigo};
+\node[anchor=west,text=white,font=\normalsize\ttfamily] at ([xshift=11.7cm,yshift=4.4cm]current page.south west) {nombre};
+\node[anchor=west,text=navy,fill=gold,rounded corners=2pt,inner sep=6pt,font=\large\ttfamily] at ([xshift=11.6cm,yshift=3.5cm]current page.south west) {diagnostico};
+\end{tikzpicture}
+\vspace{.2cm}
+{\color{gold}\small\bfseries ESTRUCTURA DE DATOS \enspace / \enspace ETAPA 02}\par\vspace{.55cm}
+{\color{white}\fontsize{30}{34}\selectfont\bfseries Estructuras\\en C++}\par\vspace{.35cm}
+{\color{white}\large Gestión de historias clínicas}\par\vspace{.70cm}
+{\color{white}\normalsize\bfseries Alexia Aynoa Bellido Lichuga}\par
+{\color{white}\small Código: 256171 \enspace | \enspace Docente: Fred Torres Cruz}\par\vspace{.3cm}
+{\color{white}\small Universidad Nacional del Altiplano -- FINESI\\Semestre 2026-II}
+\end{frame}
+
+\begin{frame}{Del primer programa a una mejor organización}
+\tagline{01 / Continuidad del proyecto}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\textbf{Antes: arreglos paralelos}\par\medskip
+\centering\small
+\begin{tabular}{lll}\toprule Código&Nombre&Diagnóstico\\\midrule101&Ana&Gripe\\102&Luis&Asma\\103&Rosa&Gripe\\\bottomrule\end{tabular}\par\medskip
+\panel{Problema}{Si se reordena solo un arreglo, los datos pueden quedar asociados al paciente equivocado.}
+\column{.48\textwidth}
+\textbf{Ahora: arreglo de estructuras}\par\medskip
+\centering
+\begin{tikzpicture}[node distance=.14cm]
+\node[recstep,minimum width=5cm] (a) {101 \quad Ana \quad Gripe};
+\node[recstep,minimum width=5cm,below=of a] (b) {102 \quad Luis \quad Asma};
+\node[recstep,minimum width=5cm,below=of b] (c) {103 \quad Rosa \quad Gripe};
+\end{tikzpicture}\par\medskip
+\panel{Solución}{Cada elemento contiene un registro completo.}
+\end{columns}
+\end{frame}
+\begin{frame}[fragile]{¿Qué es una estructura?}
+\tagline{02 / Fundamento}
+\begin{columns}[T,onlytextwidth]
+\column{.52\textwidth}
+\begin{lstlisting}
+struct HistoriaClinica {
+    int codigo;
+    string nombre;
+    string diagnostico;
+};
+\end{lstlisting}
+\small La definición crea un tipo de dato; se reserva espacio al declarar un objeto de ese tipo.
+\column{.44\textwidth}
+\panel{Tipo compuesto}{Agrupa campos de distintos tipos bajo un mismo nombre.}\medskip
+\panel{Campos}{Cada miembro representa un atributo de la historia clínica.}\medskip
+\small\textcolor{rednote}{\textbf{Importante:}} la definición termina con punto y coma.
+\end{columns}
+\end{frame}
+\begin{frame}[fragile]{Crear un registro y acceder a sus campos}
+\tagline{03 / Operador punto}
+\begin{lstlisting}
+HistoriaClinica paciente = {101, "Ana", "Gripe"};
+cout << paciente.nombre;  // Ana
+\end{lstlisting}
+\centering
+\begin{tikzpicture}[node distance=.28cm]
+\node[recstep,minimum width=3.4cm] (a) {codigo\\\textbf{101}};
+\node[recstep,minimum width=3.4cm,right=of a,fill=gold!35,draw=gold] (b) {nombre\\\textbf{Ana}};
+\node[recstep,minimum width=3.4cm,right=of b] (c) {diagnostico\\\textbf{Gripe}};
+\node[above=.3cm of b,font=\ttfamily\small] (d) {paciente.nombre};
+\draw[flow] (d)--(b);
+\end{tikzpicture}\par\medskip
+\small La lista de inicialización sigue el orden de los campos. El punto permite leer o modificar un miembro.
+\end{frame}
+\begin{frame}[fragile]{Asignación y comparación de registros}
+\tagline{04 / Operaciones básicas}
+\begin{columns}[T,onlytextwidth]
+\column{.55\textwidth}
+\begin{lstlisting}
+HistoriaClinica a = {
+    101, "Ana", "Gripe"
+};
+HistoriaClinica b = a;
+b.diagnostico = "Control";
+// a conserva Gripe
+bool mismoCodigo =
+    (a.codigo == b.codigo);
+\end{lstlisting}
+\column{.41\textwidth}
+\panel{Asignación}{Se copian los campos del registro.}\medskip
+\panel{Comparación}{Podemos comparar campos, por ejemplo el código que identifica al paciente.}
+\end{columns}
+\vspace{.25cm}
+\centering
+\begin{tikzpicture}[node distance=.7cm]
+\node[recstep,minimum width=4.5cm] (a) {a: 101 / Ana / Gripe};
+\node[recstep,minimum width=4.5cm,right=of a,fill=gold!35,draw=gold] (b) {b: 101 / Ana / Control};
+\draw[flow] (a)--(b) node[midway,above,font=\scriptsize]{copia};
+\end{tikzpicture}
+\end{frame}
+\begin{frame}[fragile]{Un arreglo de historias clínicas}
+\tagline{05 / Modelo de datos}
+\begin{lstlisting}
+const int n = 3;
+HistoriaClinica h[n] = {{101, "Ana", "Gripe"},
+                        {102, "Luis", "Asma"},
+                        {103, "Rosa", "Gripe"}};
+\end{lstlisting}
+\begin{columns}[T,onlytextwidth]
+\column{.58\textwidth}\centering\small
+\begin{tabular}{llll}\toprule Registro&Código&Nombre&Diagnóstico\\\midrule h[0]&101&Ana&Gripe\\h[1]&102&Luis&Asma\\\color{teal}h[2]&\color{teal}103&\color{teal}Rosa&\color{teal}Gripe\\\bottomrule\end{tabular}
+\column{.38\textwidth}\panel{Acceso}{\texttt{h[2].nombre} devuelve Rosa: primero el índice, luego el campo.}
+\end{columns}
+\end{frame}
+\begin{frame}{Estructuras y funciones: tres formas de paso}
+\tagline{06 / Parámetros}
+\begin{columns}[T,onlytextwidth]
+\column{.32\textwidth}\panel{Por valor}{\texttt{HistoriaClinica h}\par Recibe una copia. Los cambios no afectan el original.}
+\column{.32\textwidth}\panel{Por referencia}{\texttt{HistoriaClinica \&h}\par Trabaja con el registro original y puede modificarlo.}
+\column{.32\textwidth}\panel{Referencia constante}{\texttt{const HistoriaClinica \&h}\par Lee el original sin copiarlo ni modificarlo.}
+\end{columns}
+\vspace{.5cm}
+\centering
+\begin{tikzpicture}[node distance=.5cm]
+\node[recstep,minimum width=3.4cm] (a) {Registro original};
+\node[recstep,right=of a,minimum width=3.0cm] (b) {mostrarUna};
+\node[recstep,right=of b,minimum width=3.0cm,fill=gold!35,draw=gold] (c) {actualizar};
+\draw[flow] (a)--(b) node[midway,above,font=\scriptsize]{leer};
+\draw[flow] (c.south) -- ++(0,-.4) -| (a.south) node[pos=.25,below,font=\scriptsize]{modificar};
+\end{tikzpicture}\par\medskip
+\small En nuestro programa usamos referencias para consultar y actualizar sin copias innecesarias.
+\end{frame}
+\begin{frame}[fragile]{Consultar y actualizar un registro}
+\tagline{07 / Implementación en C++}
+\begin{lstlisting}
+void mostrarUna(const HistoriaClinica &h) {
+    cout << h.codigo << " | " << h.nombre
+         << " | " << h.diagnostico << '\n';
+}
+void actualizar(HistoriaClinica &h, const string &diagnostico) {
+    h.diagnostico = diagnostico;
+}
+\end{lstlisting}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}\panel{mostrarUna}{El parámetro \texttt{const \&} protege los datos durante la consulta.}
+\column{.48\textwidth}\panel{actualizar}{El parámetro \texttt{\&} permite cambiar el diagnóstico del registro original.}
+\end{columns}
+\end{frame}
+\begin{frame}[fragile]{La búsqueda recursiva se conserva}
+\tagline{08 / Integración con el primer video}
+\begin{lstlisting}
+int buscar(const HistoriaClinica h[], int n, int i, int codigo) {
+    if (i == n) return -1;
+    if (h[i].codigo == codigo) return i;
+    return buscar(h, n, i + 1, codigo);
+}
+\end{lstlisting}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}\panel{Antes}{\texttt{codigos[i] == codigo}}
+\column{.48\textwidth}\panel{Ahora}{\texttt{h[i].codigo == codigo}}
+\end{columns}
+\medskip
+\small El caso base y el avance del índice son iguales. Buscar 103 devuelve 2; buscar 999 devuelve $-1$.
+\end{frame}
+\begin{frame}[fragile]{Recorrer y contar registros agrupados}
+\tagline{09 / Recursividad y estructuras}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+void mostrar(const HistoriaClinica h[], int n, int i) {
+    if (i == n) return;
+    mostrarUna(h[i]);
+    mostrar(h, n, i + 1);
+}
+int contar(const HistoriaClinica h[], int n, const string &d) {
+    if (n == 0) return 0;
+    return (h[n - 1].diagnostico == d ? 1 : 0)
+           + contar(h, n - 1, d);
+}
+\end{lstlisting}
+\small Cada llamada opera sobre un registro completo. El conteo accede al campo \texttt{diagnostico}; no necesita un arreglo adicional.
+\end{frame}
+\begin{frame}{Demostración: actualización y conteo}
+\tagline{10 / Ejecución del programa}
+\begin{columns}[T,onlytextwidth]
+\column{.62\textwidth}
+\begin{beamercolorbox}[rounded=true,sep=9pt]{codepanel}
+\ttfamily\footnotesize
+HISTORIAS CLINICAS (datos ficticios)\\
+101 | Ana | Gripe\\102 | Luis | Asma\\103 | Rosa | Gripe\\[3pt]
+Codigo a buscar: \textcolor{gold}{103}\\
+103 | Rosa | Gripe\\
+Nuevo diagnostico ficticio: \textcolor{gold}{Control}\\
+Registro actualizado: 103 | Rosa | Control\\
+Historias con Gripe: \textcolor{gold}{1}
+\end{beamercolorbox}
+\column{.34\textwidth}
+\panel{Prueba 1}{103 y Control: el conteo baja de 2 a 1.}\medskip
+\panel{Prueba 2}{999: No encontrado; el conteo sigue en 2.}
+\end{columns}
+\medskip\small\textcolor{muted}{Archivo: \texttt{structs.cpp}. Datos ficticios; cambios temporales en memoria.}
+\end{frame}
+\begin{frame}{¿Qué mejora y qué permanece?}
+\tagline{11 / Comparación de etapas}
+\centering
+\small\begin{tabular}{lll}\toprule Característica&Recursividad&Structs + recursividad\\\midrule Datos&Arreglos paralelos&Registro completo\\ Acceso&\texttt{nombres[i]}&\texttt{h[i].nombre}\\ Búsqueda (peor caso)&$O(n)$&$O(n)$\\ Actualización&No incluida&Por referencia\\\bottomrule\end{tabular}\par\medskip
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}\panel{Organización}{Los campos del paciente permanecen juntos.}
+\column{.48\textwidth}\panel{Memoria}{\texttt{sizeof} informa el tamaño del objeto; puede incluir relleno. El tamaño depende de la implementación.}
+\end{columns}
+\end{frame}
+\begin{frame}{Conclusiones y referencias}
+\tagline{12 / Cierre}
+\begin{itemize}\setlength{\itemsep}{.55em}
+\item Las estructuras agrupan información relacionada en un tipo propio.
+\item El operador punto permite acceder a los campos de cada registro.
+\item Las referencias permiten consultar y actualizar sin copiar el registro.
+\item Se conservaron las tres operaciones recursivas de la primera etapa.
+\end{itemize}
+\vfill
+{\small\bfseries\color{teal} Material de referencia}\par
+{\footnotesize Fred Torres Cruz (2026-II). \textit{Estructuras}. Estructura de Datos, FINESI -- UNA Puno. Lectura.pdf, StructsDiapositivas.pdf y EjemplosCodigoEstructuras.zip (ejemplos 1, 2, 3, 4, 6 y 7).}\par\medskip
+{\large\bfseries Gracias por su atención.}
+\end{frame}
+\end{document}
