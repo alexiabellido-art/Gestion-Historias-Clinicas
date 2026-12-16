@@ -1,0 +1,309 @@
+% Presentacion Beamer autocontenida. Compilar con pdfLaTeX (Overleaf).
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{listings}
+\usepackage{booktabs}
+\definecolor{navy}{HTML}{123047}
+\definecolor{teal}{HTML}{007E83}
+\definecolor{mint}{HTML}{E5F4F2}
+\definecolor{paper}{HTML}{F4F7F9}
+\definecolor{muted}{HTML}{52697B}
+\definecolor{gold}{HTML}{E7A64B}
+\definecolor{ink}{HTML}{183247}
+\definecolor{rednote}{HTML}{A94442}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{frametitle}{fg=navy,bg=white}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{normal text}{size=\normalsize}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.72cm,text margin right=0.72cm}
+\setbeamertemplate{frametitle}{\vspace{0.15cm}\insertframetitle\par\vspace{0.08cm}{\color{teal}\rule{1.15cm}{2pt}}\vspace{0.10cm}}
+\setbeamertemplate{footline}{\leavevmode\hbox{\begin{beamercolorbox}[wd=.83\paperwidth,ht=3ex,dp=1.3ex,leftskip=.72cm]{normal text}\color{muted}\scriptsize ESTRUCTURA DE DATOS \enspace / \enspace ALEXIA BELLIDO \enspace / \enspace 2026-II\end{beamercolorbox}\begin{beamercolorbox}[wd=.17\paperwidth,ht=3ex,dp=1.3ex,rightskip=.72cm plus 1fil]{normal text}\hfill\color{teal}\scriptsize\insertframenumber\ / \inserttotalframenumber\end{beamercolorbox}}}
+\newcommand{\tagline}[1]{{\color{teal}\scriptsize\bfseries\MakeUppercase{#1}}\par\smallskip}
+\newcommand{\source}[1]{\par\vfill{\scriptsize\color{muted} Fuente: #1}\par}
+\newcommand{\panel}[2]{\par\begin{beamercolorbox}[rounded=true,sep=5pt,wd=\linewidth]{panel}\small\textbf{\color{teal}#1}\par #2\end{beamercolorbox}\par}
+\setbeamercolor{panel}{fg=ink,bg=mint}
+\setbeamercolor{codepanel}{fg=white,bg=navy}
+\lstset{language=C++,basicstyle=\ttfamily\small,backgroundcolor=\color{paper},keywordstyle=\color{teal}\bfseries,commentstyle=\color{muted},stringstyle=\color{rednote},columns=fullflexible,keepspaces=true,showstringspaces=false,breaklines=true,frame=none,aboveskip=5pt,belowskip=5pt,xleftmargin=5pt,xrightmargin=5pt}
+\tikzset{recstep/.style={draw=teal,fill=mint,rounded corners=3pt,minimum height=.78cm,minimum width=2.35cm,align=center,font=\small}, flow/.style={-{Latex[length=2.5mm]},thick,teal}, stack/.style={draw=teal,fill=paper,rounded corners=2pt,minimum width=3.1cm,minimum height=.56cm,font=\ttfamily\small}, terminal/.style={fill=navy,text=white,rounded corners=3pt,align=left,inner sep=8pt,font=\ttfamily\small}}
+\title{Recursividad en C++}
+\author{Alexia Aynoa Bellido Lichuga}
+\institute{Universidad Nacional del Altiplano -- FINESI}
+\date{2026-II}
+\begin{document}
+
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\fill[navy] (current page.south west) rectangle (current page.north east);
+\fill[teal] ([xshift=11.2cm]current page.south west) rectangle (current page.north east);
+\draw[white,opacity=.16,line width=1pt] ([xshift=11.2cm,yshift=1.0cm]current page.south west) -- ++(4.8,4.8);
+\draw[white,opacity=.16,line width=1pt] ([xshift=11.2cm,yshift=2.0cm]current page.south west) -- ++(4.8,4.8);
+\node[anchor=west,text=white,font=\large\ttfamily] at ([xshift=11.7cm,yshift=6.0cm]current page.south west) {f(3)};
+\node[anchor=west,text=white,font=\large\ttfamily] at ([xshift=12.2cm,yshift=5.2cm]current page.south west) {f(2)};
+\node[anchor=west,text=white,font=\large\ttfamily] at ([xshift=12.7cm,yshift=4.4cm]current page.south west) {f(1)};
+\node[anchor=west,text=navy,fill=gold,rounded corners=2pt,inner sep=6pt,font=\large\ttfamily] at ([xshift=13.2cm,yshift=3.5cm]current page.south west) {f(0)};
+\end{tikzpicture}
+\vspace{.2cm}
+{\color{gold}\small\bfseries ESTRUCTURA DE DATOS \enspace / \enspace ETAPA 01}\par\vspace{.55cm}
+{\color{white}\fontsize{30}{34}\selectfont\bfseries Recursividad\\en C++}\par\vspace{.35cm}
+{\color{white}\large Gestión de historias clínicas}\par\vspace{.70cm}
+{\color{white}\normalsize\bfseries Alexia Aynoa Bellido Lichuga}\par
+{\color{white}\small Código: 256171 \enspace | \enspace Docente: Fred Torres Cruz}\par\vspace{.3cm}
+{\color{white}\small Universidad Nacional del Altiplano -- FINESI\\Semestre 2026-II}
+\end{frame}
+
+\begin{frame}{De un problema a una solución recursiva}
+\tagline{01 / Aplicación}
+\begin{columns}[T,onlytextwidth]
+\column{.56\textwidth}
+{\Large\bfseries ¿Cómo consultar historias clínicas usando funciones recursivas?}\par\medskip
+En este prototipo, cada llamada procesa una parte del conjunto y delega lo restante a otra llamada.
+\medskip\par\small Datos ficticios y almacenamiento temporal en memoria.
+\column{.40\textwidth}
+\panel{01. Mostrar}{Recorrer las historias registradas.}\medskip
+\panel{02. Buscar}{Localizar un paciente por código.}\medskip
+\panel{03. Contar}{Obtener el número de coincidencias por diagnóstico.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{De las funciones a la recursividad}
+\tagline{02 / Fundamento}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\textbf{Una función}\par\smallskip Recibe argumentos, ejecuta instrucciones y puede devolver un valor.
+\begin{lstlisting}
+int cuadrado(int x) {
+    return x * x;
+}
+\end{lstlisting}
+\begin{tikzpicture}
+\node[recstep,minimum width=1.0cm] (a) {5};
+\node[recstep,right=.30cm of a,minimum width=2cm] (b) {cuadrado};
+\node[recstep,right=.30cm of b,minimum width=1cm] (c) {25};
+\draw[flow] (a)--(b);\draw[flow] (b)--(c);
+\end{tikzpicture}
+\column{.48\textwidth}
+\textbf{Una función recursiva}\par\smallskip Se invoca a sí misma para resolver una versión más pequeña del problema.
+\medskip
+\panel{Caso base}{Resuelve directamente y detiene las llamadas.}\medskip
+\panel{Caso recursivo}{Reduce el problema y avanza hacia el caso base.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{El factorial: dos reglas, una solución}
+\tagline{03 / Ejemplo}
+\begin{columns}[T,onlytextwidth]
+\column{.53\textwidth}
+\begin{lstlisting}
+long long factorial(int n) {
+    if (n <= 1) return 1;
+    return n * factorial(n - 1);
+}
+\end{lstlisting}
+\small Para enteros no negativos, cada llamada reduce $n$ en uno.\par\medskip
+\textcolor{teal}{\textbf{Caso base:}} $n\leq 1$\par
+\textcolor{teal}{\textbf{Caso recursivo:}} $n\cdot factorial(n-1)$
+\column{.43\textwidth}
+\centering
+\begin{tikzpicture}[node distance=.25cm]
+\node[recstep] (a) {$4\times f(3)$};
+\node[recstep,below=of a] (b) {$3\times f(2)$};
+\node[recstep,below=of b] (c) {$2\times f(1)$};
+\node[recstep,below=of c,fill=gold!35,draw=gold] (d) {$f(1)=1$};
+\draw[flow] (a)--(b);\draw[flow] (b)--(c);\draw[flow] (c)--(d);
+\end{tikzpicture}\par\smallskip
+{\Large\bfseries\color{teal}$4!=24$}
+\end{columns}
+\end{frame}
+
+\begin{frame}{La pila de llamadas: ida y vuelta}
+\tagline{04 / Memoria}
+\begin{columns}[T,onlytextwidth]
+\column{.57\textwidth}
+\centering
+\begin{tikzpicture}[node distance=.08cm]
+\node[stack,fill=gold!35,draw=gold] (a) {factorial(1)};
+\node[stack,below=of a] (b) {factorial(2)};
+\node[stack,below=of b] (c) {factorial(3)};
+\node[stack,below=of c] (d) {factorial(4)};
+\node[stack,below=of d] (e) {main()};
+\draw[flow] ([xshift=-.45cm]d.west) -- ([xshift=-.45cm]a.west) node[midway,left,font=\small,align=center]{Ida\\apila};
+\draw[flow] ([xshift=1.15cm]a.east) -- ([xshift=1.15cm]e.east) node[midway,right,font=\small,align=center]{Vuelta\\retorna};
+\node[right=.13cm of a,font=\small] {1};\node[right=.13cm of b,font=\small] {2};\node[right=.13cm of c,font=\small] {6};\node[right=.13cm of d,font=\small] {24};
+\end{tikzpicture}
+\column{.39\textwidth}
+\panel{LIFO}{La última llamada que entra es la primera que termina.}\medskip
+Cada marco contiene parámetros, variables locales y la dirección de retorno.\par\medskip
+{\color{rednote}\textbf{Atención:}} si no se alcanza el caso base, puede ocurrir un desbordamiento de pila.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Modelo de datos de las historias clínicas}
+\tagline{05 / Implementación en C++}
+\begin{columns}[T,onlytextwidth]
+\column{.54\textwidth}
+\textbf{Tres arreglos paralelos}
+\begin{lstlisting}
+const int n = 3;
+int codigos[n] = {101, 102, 103};
+string nombres[n] = {
+    "Ana", "Luis", "Rosa"
+};
+string diagnosticos[n] = {
+    "Gripe", "Asma", "Gripe"
+};
+\end{lstlisting}
+\small Los datos del mismo paciente comparten el índice $i$.
+\column{.42\textwidth}
+\centering\small
+\begin{tabular}{rlll}
+\toprule
+$i$ & Código & Nombre & Diagnóstico\\\midrule
+0 & 101 & Ana & Gripe\\
+1 & 102 & Luis & Asma\\
+\color{teal}2 & \color{teal}103 & \color{teal}Rosa & \color{teal}Gripe\\\bottomrule
+\end{tabular}\par\medskip
+\panel{Ejemplo}{Índice 2: código 103, Rosa, Gripe.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Buscar una historia por código}
+\tagline{06 / Recursión lineal}
+\begin{lstlisting}
+int buscar(const int codigos[], int n, int i, int codigo) {
+    if (i == n) return -1;                  // fin del arreglo
+    if (codigos[i] == codigo) return i;      // encontrado
+    return buscar(codigos, n, i + 1, codigo); // avanzar
+}
+\end{lstlisting}
+\begin{columns}[T,onlytextwidth]
+\column{.32\textwidth}\panel{Caso base 1}{Sin coincidencia al terminar: $-1$.}
+\column{.32\textwidth}\panel{Caso base 2}{Coincidencia: devuelve el índice $i$.}
+\column{.32\textwidth}\panel{Caso recursivo}{Avanza a $i+1$; queda un registro menos.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Traza de búsqueda: código 103}
+\tagline{07 / Seguimiento de la ejecución}
+\centering
+\begin{tikzpicture}[node distance=.7cm]
+\node[recstep,minimum width=3.65cm,minimum height=1.5cm] (a) {\textbf{Índice 0}\\101 $\neq$ 103\\\scriptsize continuar};
+\node[recstep,minimum width=3.65cm,minimum height=1.5cm,right=of a] (b) {\textbf{Índice 1}\\102 $\neq$ 103\\\scriptsize continuar};
+\node[recstep,minimum width=3.65cm,minimum height=1.5cm,fill=gold!35,draw=gold,right=of b] (c) {\textbf{Índice 2}\\103 $=$ 103\\\scriptsize return 2};
+\draw[flow] (a)--(b);\draw[flow] (b)--(c);
+\draw[flow] ([yshift=-.7cm]c.south) -- ([yshift=-.7cm]a.south) node[midway,below,font=\small]{El índice 2 se devuelve a través de todas las llamadas};
+\end{tikzpicture}\par\vspace{.65cm}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}\panel{Código 103}{Resultado: Rosa, Gripe.}
+\column{.48\textwidth}\panel{¿Y si se busca 999?}{Se alcanza $i=3$ y se devuelve $-1$.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Recorrer todas las historias}
+\tagline{08 / La fase de ida}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+void mostrar(const int codigos[], const string nombres[],
+             const string diagnosticos[], int n, int i) {
+    if (i == n) return;
+    cout << codigos[i] << " | " << nombres[i]
+         << " | " << diagnosticos[i] << '\n';
+    mostrar(codigos, nombres, diagnosticos, n, i + 1);
+}
+\end{lstlisting}
+\centering
+\begin{tikzpicture}[node distance=.37cm]
+\node[recstep] (a) {101 / Ana};
+\node[recstep,right=of a] (b) {102 / Luis};
+\node[recstep,right=of b] (c) {103 / Rosa};
+\node[recstep,right=of c,fill=gold!35,draw=gold] (d) {Fin ($i=3$)};
+\draw[flow] (a)--(b);\draw[flow] (b)--(c);\draw[flow] (c)--(d);
+\end{tikzpicture}\par\smallskip
+\small Se imprime el registro \textbf{antes} de realizar la siguiente llamada.
+\end{frame}
+
+\begin{frame}[fragile]{Contar diagnósticos de forma recursiva}
+\tagline{09 / Combinar resultados}
+\begin{lstlisting}
+int contar(const string diagnosticos[], int n, const string &d) {
+    if (n == 0) return 0;
+    return (diagnosticos[n - 1] == d ? 1 : 0)
+           + contar(diagnosticos, n - 1, d);
+}
+\end{lstlisting}
+\begin{center}
+\begin{tikzpicture}[node distance=.42cm]
+\node[recstep] (a) {Gripe\\$+1$};
+\node[recstep,right=of a] (b) {Asma\\$+0$};
+\node[recstep,right=of b] (c) {Gripe\\$+1$};
+\node[recstep,right=of c,fill=gold!35,draw=gold] (d) {$n=0$\\$0$};
+\draw[flow] (a)--(b);\draw[flow] (b)--(c);\draw[flow] (c)--(d);
+\end{tikzpicture}\par\smallskip
+{\large\bfseries\color{teal}$1+0+1+0=2$ historias con Gripe}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]{Demostración: del código a la consola}
+\tagline{10 / Ejecución del programa}
+\begin{columns}[T,onlytextwidth]
+\column{.58\textwidth}
+\begin{beamercolorbox}[rounded=true,sep=10pt]{codepanel}
+\ttfamily\small
+HISTORIAS CLINICAS (datos ficticios)\\
+101 | Ana | Gripe\\
+102 | Luis | Asma\\
+103 | Rosa | Gripe\\[4pt]
+Codigo a buscar: \textcolor{gold}{103}\\
+Rosa | Gripe\\
+Historias con Gripe: \textcolor{gold}{2}
+\end{beamercolorbox}
+\column{.38\textwidth}
+\textbf{Pruebas a realizar}\par\medskip
+\panel{Prueba 1: 103}{Paciente encontrado.}\medskip
+\panel{Prueba 2: 999}{No encontrado.}\medskip
+\small En ambos casos, el conteo de Gripe devuelve 2.
+\end{columns}
+\vspace{.2cm}\small\textcolor{muted}{Archivo: \texttt{recursividad.cpp}. Ejecutar en el IDE o la terminal.}
+\end{frame}
+
+\begin{frame}{Costo y elección: ¿cuándo conviene?}
+\tagline{11 / Análisis}
+\begin{columns}[T,onlytextwidth]
+\column{.55\textwidth}
+\small\begin{tabular}{lll}
+\toprule
+Operación & Tiempo (peor) & Pila (peor)\\\midrule
+Buscar & $O(n)$ & $O(n)$\\
+Mostrar & $O(n)$ & $O(n)$\\
+Contar & $O(n)$ & $O(n)$\\\bottomrule
+\end{tabular}\par\medskip
+\small $n$ es el número de historias. La búsqueda puede terminar en $O(1)$ si coincide el primer código.
+\column{.41\textwidth}
+\panel{Ventaja}{Código claro: un caso base y un paso repetido.}\medskip
+\panel{Límite}{La pila puede crecer linealmente; para muchos registros conviene evaluar una versión iterativa.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Conclusiones y siguiente etapa}
+\tagline{12 / Cierre}
+\begin{columns}[T,onlytextwidth]
+\column{.57\textwidth}
+\textbf{Lo que aprendimos}\par\medskip
+\begin{itemize}\setlength{\itemsep}{.55em}
+\item La recursión necesita un caso base alcanzable y progreso en cada llamada.
+\item La pila explica el orden de ejecución y retorno.
+\item Buscar, mostrar y contar historias son tres aplicaciones del mismo patrón.
+\end{itemize}
+\column{.39\textwidth}
+\panel{Siguiente video: structs}{Reemplazar los arreglos paralelos por registros completos, conservando las operaciones recursivas.}
+\end{columns}
+\vfill
+{\small\bfseries\color{teal} Material de referencia}\par
+{\footnotesize Fred Torres Cruz (2026-II). \textit{Recursividad}. Estructura de Datos, FINESI -- UNA Puno. LecturaRecursividad.pdf, Diapositivas.pdf y EjemplosRecursividad.zip (ejemplos 1, 4, 5 y 7).}\par\medskip
+{\large\bfseries Gracias por su atención.}
+\end{frame}
+\end{document}
